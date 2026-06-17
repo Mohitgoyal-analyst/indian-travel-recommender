@@ -4,8 +4,14 @@ import numpy as np
 from math import radians, sin, cos, sqrt, atan2
 
 # Load datasets
-places = pd.read_csv('data/places_final.csv')
-hotels = pd.read_csv('data/hotels_final.csv')
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+places = pd.read_csv(
+    os.path.join(BASE_DIR, 'data', 'places_final.csv'))
+hotels = pd.read_csv(
+    os.path.join(BASE_DIR, 'data', 'hotels_final.csv'))
 
 # City coordinates lookup
 city_coords = hotels.groupby('city').agg({
