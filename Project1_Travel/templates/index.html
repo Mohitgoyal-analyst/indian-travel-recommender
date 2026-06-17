@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" 
+          content="width=device-width, 
+                   initial-scale=1.0">
+    <title>Indian Travel Recommender</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; 
+               background: #f0f4f8; color: #333; }
+
+        .header {
+            background: linear-gradient(
+                135deg, #667eea, #764ba2);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .header h1 { font-size: 2.5em; }
+        .header p { font-size: 1.1em; 
+                    opacity: 0.9; margin-top: 10px; }
+
+        .container { max-width: 1100px; 
+                     margin: 0 auto; padding: 20px; }
+
+        .filter-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .filter-card h2 { color: #667eea; 
+                          margin-bottom: 20px; }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #333;
+            background: white;
+        }
+        select:focus { border-color: #667eea;
+                       outline: none; }
+
+        .search-btn {
+            background: linear-gradient(
+                135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+        }
+        .search-btn:hover { opacity: 0.9; }
+
+        .place-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid #667eea;
+        }
+
+        .place-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .place-name { font-size: 1.5em; 
+                      font-weight: bold;
+                      color: #333; }
+        .place-rating {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .place-info {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .info-badge {
+            background: #f0f4f8;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+        .info-badge span { font-weight: bold;
+                           color: #667eea; }
+
+        .hotels-section { margin-top: 20px; }
+        .hotels-section h3 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .nearest-city-note {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .hotel-card {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid #e0e7ff;
+        }
+
+        .hotel-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .hotel-name { font-weight: bold; 
+                      color: #333; }
+
+        .verified-badge {
+            font-size: 0.8em;
+            padding: 3px 10px;
+            border-radius: 10px;
+        }
+        .verified-badge.Verified {
+            background: #d4edda; color: #155724; }
+        .verified-badge.Unverified {
+            background: #fff3cd; color: #856404; }
+        .verified-badge.Few {
+            background: #fff3cd; color: #856404; }
+
+        .hotel-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .hotel-amenities {
+            margin-top: 8px;
+            font-size: 0.85em;
+            color: #667eea;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .emoji { font-size: 1.2em; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🗺️ Indian Travel Recommender</h1>
+    <p>Find perfect destinations and nearby hotels!</p>
+</div>
+
+<div class="container">
+    <div class="filter-card">
+        <h2>🔍 Find Your Perfect Trip</h2>
+        <form method="POST">
+            <div class="filters">
+                <div class="filter-group">
+                    <label>🌍 Zone</label>
+                    <select name="zone">
+                        <option value="">All Zones</option>
+                        <option>Northern</option>
+                        <option>Southern</option>
+                        <option>Eastern</option>
+                        <option>Western</option>
+                        <option>Central</option>
+                        <option>North Eastern</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>🏛️ Place Type</label>
+                    <select name="significance">
+                        <option value="">All Types</option>
+                        <option>Historical</option>
+                        <option>Religious</option>
+                        <option>Nature</option>
+                        <option>Wildlife</option>
+                        <option>Adventure</option>
+                        <option>Cultural</option>
+                        <option>Recreational</option>
+                        <option>Scenic</option>
+                        <option>Shopping</option>
+                        <option>Entertainment</option>
+                        <option>Educational</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>💰 Entry Fee</label>
+                    <select name="entry_type">
+                        <option value="">Any</option>
+                        <option value="Free">Free</option>
+                        <option value="Paid">Paid</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>⏱️ Visit Duration</label>
+                    <select name="trip_type">
+                        <option value="">Any Duration</option>
+                        <option value="Quick Visit (≤1 hr)">
+                            Quick (under 1 hr)</option>
+                        <option value="Half Day (1-2 hrs)">
+                            Half Day (1-2 hrs)</option>
+                        <option value="Long Visit (2-3 hrs)">
+                            Long Visit (2-3 hrs)</option>
+                        <option value="Full Day (4+ hrs)">
+                            Full Day (4+ hrs)</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>🏨 Hotel Category</label>
+                    <select name="star_preference">
+                        <option value="">Any Category</option>
+                        <option>Budget (1 star)</option>
+                        <option>Economy (2 star)</option>
+                        <option>Mid Range (3 star)</option>
+                        <option>Premium (4 star)</option>
+                        <option>Luxury (5 star)</option>
+                        <option>Alternative Stay</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="search-btn">
+                🔍 Find My Perfect Trip!
+            </button>
+        </form>
+    </div>
+
+    {% if results %}
+        {% if results|length == 0 %}
+            <div class="no-results">
+                <h3>😕 No places found!</h3>
+                <p>Try different filters</p>
+            </div>
+        {% else %}
+            <h2 style="margin: 20px 0; color: #333;">
+                ✅ Top {{ results|length }} 
+                Recommended Places
+            </h2>
+
+            {% for place in results %}
+            <div class="place-card">
+                <div class="place-header">
+                    <div>
+                        <div class="place-name">
+                            {{ loop.index }}. 
+                            {{ place.name }}
+                        </div>
+                        <div style="color: #666; 
+                                    margin-top: 5px;">
+                            📍 {{ place.city }}, 
+                            {{ place.state }}
+                        </div>
+                    </div>
+                    <div class="place-rating">
+                        ⭐ {{ place.rating }}
+                    </div>
+                </div>
+
+                <div class="place-info">
+                    <div class="info-badge">
+                        🏛️ <span>{{ place.type }}</span>
+                    </div>
+                    <div class="info-badge">
+                        💰 <span>{{ place.entry_type }}</span>
+                        (₹{{ place.fee }})
+                    </div>
+                    <div class="info-badge">
+                        ⏱️ <span>{{ place.time }} hrs</span>
+                    </div>
+                    <div class="info-badge">
+                        🌅 <span>{{ place.best_time }}</span>
+                    </div>
+                    <div class="info-badge">
+                        📷 DSLR: 
+                        <span>{{ place.dslr }}</span>
+                    </div>
+                </div>
+
+                <div class="hotels-section">
+                    <h3>
+                        🏨 Nearby Hotels
+                        {% if place.nearest_city %}
+                            in {{ place.nearest_city }}
+                            (nearest base)
+                        {% else %}
+                            (within {{ place.radius }}km)
+                        {% endif %}
+                    </h3>
+
+                    {% if place.nearest_city %}
+                    <div class="nearest-city-note">
+                        💡 Stay in {{ place.nearest_city }}
+                        and take a day trip to 
+                        {{ place.city }}!
+                    </div>
+                    {% endif %}
+
+                    {% if place.hotels %}
+                        {% for hotel in place.hotels %}
+                        <div class="hotel-card">
+                            <div class="hotel-header">
+                                <div class="hotel-name">
+                                    {{ hotel.name }}
+                                </div>
+                                <span class="verified-badge 
+                                    {{ hotel.verified }}">
+                                    {% if hotel.verified 
+                                       == "Verified" %}
+                                        ✅ Verified
+                                    {% else %}
+                                        ⚠️ {{ hotel.verified }}
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="hotel-details">
+                                <span>🏨 {{ hotel.star_category }}</span>
+                                <span>⭐ {{ hotel.rating }}</span>
+                                <span>📍 {{ hotel.distance }}km</span>
+                                <span>💬 {{ hotel.reviews }} reviews</span>
+                                {% if hotel.quality != "N/A" %}
+                                <span>🎯 Quality: {{ hotel.quality }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="hotel-amenities">
+                                🛎️ {{ hotel.amenities }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: #666; 
+                                  padding: 10px;">
+                            ❌ No hotels found nearby.
+                            Search on MakeMyTrip!
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endif %}
+</div>
+
+</body>
+</html>
